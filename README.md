@@ -89,21 +89,24 @@ on Allen-Cahn. The agent's job is to close it.
 
 ## Setup
 
-Requirements: a single NVIDIA GPU, Python 3.11+, uv.
+Use Python 3.11+ and uv. For GPU runs, use an NVIDIA GPU and a driver compatible with the CUDA 12.9 build of PyTorch 2.13. The previous environment used CUDA 12.8. Check the [driver requirements](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html) before upgrading. macOS uses the CPU build. Historical timings and errors were recorded with the earlier environment.
 
 ```bash
 # 1. Install uv (if needed)
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # 2. Install dependencies
-uv sync
+uv sync --locked
+uv run --locked python check_environment.py --cuda  # omit --cuda for CPU
 
 # 3. Run a single experiment to verify setup (~3 min)
-python pinn.py --problem convection
-python pinn.py --problem allen_cahn
+uv run --locked python pinn.py --problem convection
+uv run --locked python pinn.py --problem allen_cahn
 ```
 
-Expected output (last line):
+Run `uv run --locked python progress.py` to refresh the chart from `results.tsv`. The analysis notebook uses the same offline chart renderer.
+
+Example results from earlier experiments
 ```
 RESULT | problem=Convection | L2_error=0.9971 | steps=2143 | time=180.1s
 RESULT | problem=Allen-Cahn | L2_error=0.4982 | steps=1847 | time=180.3s
